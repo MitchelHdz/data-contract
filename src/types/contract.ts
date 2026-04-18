@@ -14,13 +14,13 @@ export interface EntityRelationship {
 export interface Entity {
   name: string;
   description: string;
-  relationships: EntityRelationship[];
+  relationships: (EntityRelationship | string)[];
 }
 
 export interface Field {
   name: string;
   description: string;
-  type: FieldType;
+  type: FieldType | string;
   required: boolean;
   nullable: boolean;
   allowed_values?: string[];

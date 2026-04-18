@@ -5,7 +5,8 @@ import ReactFlow, {
   Edge,
   MarkerType,
   Handle,
-  Position
+  Position,
+  BackgroundVariant
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { DataContract } from '../../types/contract';
@@ -37,7 +38,9 @@ export function GraphView({ contract }: GraphViewProps) {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
 
-    contract.entities.forEach((entity, index) => {
+    const entityNames = contract.entities?.map(e => e.name) || [];
+
+    contract.entities?.forEach((entity, index) => {
       nodes.push({
         id: entity.name,
         type: 'entity',
@@ -45,22 +48,42 @@ export function GraphView({ contract }: GraphViewProps) {
           label: entity.name, 
           description: entity.description 
         },
-        position: { x: 250 * (index % 3), y: 150 * Math.floor(index / 3) },
+        position: { x: 350 * (index % 2), y: 250 * Math.floor(index / 2) },
       });
 
-      entity.relationships.forEach((rel) => {
-        edges.push({
-          id: `${entity.name}-${rel.target}`,
-          source: entity.name,
-          target: rel.target,
-          label: rel.type.replace(/_/g, ' '),
-          labelStyle: { fontSize: 8, fontWeight: 'bold', textTransform: 'uppercase' },
-          markerEnd: {
-            type: MarkerType.ArrowClosed,
-            color: '#000',
-          },
-          style: { stroke: '#000', strokeWidth: 2 },
-        });
+      entity.relationships?.forEach((rel, rIndex) => {
+        let target = '';
+        let label = '';
+
+        if (typeof rel === 'string') {
+          // Heuristic: find which entity name mentioned in the string
+          target = entityNames.find(name => rel.includes(name)) || '';
+          label = rel;
+        } else {
+          target = rel.target;
+          label = rel.type?.replace(/_/g, ' ') || 'RELATES TO';
+        }
+
+        if (target && entityNames.includes(target)) {
+          edges.push({
+            id: `${entity.name}-${target}-${rIndex}`,
+            source: entity.name,
+            target: target,
+            label: label,
+            labelStyle: { fontSize: 7, fontWeight: '800', textTransform: 'uppercase', fill: '#666' },
+            labelBgPadding: [4, 2],
+            labelBgBorderRadius: 2,
+            labelBgStyle: { fill: '#fff', fillOpacity: 0.9, stroke: '#eee' },
+            markerEnd: {
+              type: MarkerType.ArrowClosed,
+              color: '#000',
+              width: 20,
+              height: 20,
+            },
+            style: { stroke: '#000', strokeWidth: 2.5 },
+            animated: true,
+          });
+        }
       });
     });
 
@@ -68,16 +91,17 @@ export function GraphView({ contract }: GraphViewProps) {
   }, [contract]);
 
   return (
-    <div className="w-full h-full">
+    <div className="w-full h-full bg-gray-50/30">
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        className="bg-gray-50"
+        className="bg-transparent"
+        minZoom={0.2}
       >
-        <Background color="#000" gap={20} size={1} />
-        <Controls className="border-2 border-black shadow-none bg-white" />
+        <Background color="#ccc" gap={25} size={1} variant={BackgroundVariant.Lines} />
+        <Controls className="border-2 border-black shadow-none bg-white p-1" />
       </ReactFlow>
     </div>
   );

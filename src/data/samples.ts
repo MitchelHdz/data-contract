@@ -233,5 +233,168 @@ export const SAMPLES: DataContract[] = [
       reconciliation: 'Monthly',
       alerting: 'Slack'
     }
+  },
+  {
+    "contract_type": "canonical",
+    "metadata": {
+      "contract_id": "urn:benandfrank:clinical:rda:v1",
+      "name": "Historial Clínico Optométrico (RDA FHIR)",
+      "domain": "Clinical",
+      "version": "1.0.0",
+      "status": "active",
+      "owner": {
+        "team": "Customer Journey Stream-Aligned Team / ESE",
+        "contact": "Dirección Científica B&F Colombia"
+      },
+      "consumers": [
+        "MinSalud Colombia (IHCE API Gateway)",
+        "DWH (Data)"
+      ]
+    },
+    "purpose": "Única fuente de verdad estructurada para la historia clínica optométrica, garantizando su integridad y la interoperabilidad con el ecosistema IHCE de Colombia usando el estándar HL7 FHIR R4.",
+    "scope": {
+      "includes": [
+        "Consultas Optométricas Ambulatorias (Encounter)",
+        "Consentimientos Informados y Firmas Digitales",
+        "Diagnósticos (Condition) y Resultados (Observation)"
+      ],
+      "excludes": [
+        "Consultas abandonadas o en estado Draft"
+      ]
+    },
+    "entities": [
+      {
+        "name": "Patient",
+        "description": "Paciente que recibe la atención de salud.",
+        "relationships": []
+      },
+      {
+        "name": "Encounter",
+        "description": "Acto clínico ambulatorio individual que engloba la visita.",
+        "relationships": [
+          "Pertenece a 1 Patient"
+        ]
+      },
+      {
+        "name": "Composition",
+        "description": "Documento clínico finalizable que organiza todas las secciones del historial.",
+        "relationships": [
+          "Agrupa Encounter, Patient, Observations y Diagnoses"
+        ]
+      }
+    ],
+    "schema": {
+      "fields": [
+        {
+          "name": "exam_id",
+          "description": "Llave primaria interna generada por OptiRecord",
+          "type": "string",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "patient.document_type",
+          "description": "Tipo de documento de identidad (ej. CC, TI)",
+          "type": "enum",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "patient.document_number",
+          "description": "Número de identificación del paciente",
+          "type": "string",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "encounter.encounter_number",
+          "description": "Identificador único de la atención clínica",
+          "type": "string",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "encounter.date_time_start",
+          "description": "Timestamp ISO del inicio del examen",
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "description": "Estado de la generación del documento",
+          "type": "enum",
+          "required": true,
+          "nullable": false,
+          "allowed_values": [
+            "Draft",
+            "Ready for Validation",
+            "Validation Error",
+            "Ready to Submit",
+            "Submitted",
+            "Failed"
+          ]
+        }
+      ]
+    },
+    "business_rules": [
+      {
+        "id": "RDA-001",
+        "rule": "El paquete final debe ser un Bundle FHIR de tipo document y la primera entrada debe ser obligatoriamente Composition."
+      },
+      {
+        "id": "RDA-002",
+        "rule": "Si existen secciones clínicas vacías, se debe inyectar el código estándar emptyReason para evitar rechazos."
+      },
+      {
+        "id": "RDA-003",
+        "rule": "El paciente debe tener registro de firma de consentimiento previo (Habeas Data) para validar el documento clínico."
+      }
+    ],
+    "ownership": {
+      "source_of_truth": {
+        "Historial_Clinico": "OptiRecord DB (Custodiada por Dirección Científica)"
+      }
+    },
+    "interface": {
+      "delivery_mode": "JSON Download / API Rest" as any,
+      "frequency": "Mensual / Tiempo real en cierre de consulta",
+      "format": "json",
+      "transport": "http",
+      "primary_key": [
+        "exam_id",
+        "encounter.encounter_number"
+      ]
+    },
+    "data_quality": {
+      "freshness": "Actualizado al momento del cierre de la cita clínica",
+      "completeness": "Verificado por Validador Local FHIR previo a su exportación",
+      "validity": "Validación contra catálogos oficiales de MinSalud (CIE-10, CUPS)",
+      "uniqueness": "Un exam_id por encounter finalizado"
+    },
+    "security": {
+      "classification": "confidential",
+      "pii_fields": [
+        "patient.first_name",
+        "patient.last_name",
+        "patient.document_number",
+        "patient.birth_date"
+      ],
+      "encryption": {
+        "in_transit": "TLS (implícito para integración IHCE)",
+        "at_rest": "Encriptación requerida para cumplimiento de retención legal de 10 años"
+      }
+    },
+    "versioning": {
+      "strategy": "semantic",
+      "notice_period": "30 days",
+      "deprecation_period": "90 days"
+    },
+    "operations": {
+      "validation": "El Validador Local aplica reglas obligatorias antes del envío para evitar rechazos en el gateway del MinSalud",
+      "rejection_policy": "Bloqueo de exportación o transmisión si el validador detecta errores de estructura o falta de consentimientos",
+      "reconciliation": "Mensual (Cruce de cuentas con MinSalud)",
+      "alerting": "Notificación y guardado de errores HTTP (4xx/5xx) para monitoreo de reintentos e incidencias operativas"
+    }
   }
 ];

@@ -139,34 +139,34 @@ export default function App() {
             ))}
           </div>
 
-          <div className="space-y-2 pt-4">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1">Contracts ({filteredContracts.length})</p>
+          <div className="space-y-3 pt-4">
+            <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">Contracts ({filteredContracts.length})</p>
             {filteredContracts.map(contract => (
               <button
                 key={contract.metadata.contract_id}
                 onClick={() => selectContract(contract.metadata.contract_id)}
                 className={cn(
-                  "w-full p-4 text-left border border-black transition-all group relative",
+                  "w-full p-5 text-left border-2 border-black transition-all group relative",
                   selectedContractId === contract.metadata.contract_id 
-                    ? "bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] -translate-x-1 -translate-y-1" 
-                    : "bg-white hover:bg-gray-100"
+                    ? "bg-white shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] -translate-x-1 -translate-y-1" 
+                    : "bg-white hover:bg-gray-100/50"
                 )}
               >
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-2">
                   <span className={cn(
-                    "text-[10px] font-bold px-1.5 py-0.5 border rounded-sm uppercase",
+                    "text-[9px] font-black px-2 py-0.5 border-2 rounded-sm uppercase tracking-widest",
                     getTypeColor(contract.contract_type)
                   )}>
                     {contract.contract_type}
                   </span>
-                  <span className="text-[10px] font-mono text-gray-400">v{contract.metadata.version}</span>
+                  <span className="text-[9px] font-black font-mono text-gray-400">v{contract.metadata.version}</span>
                 </div>
-                <h3 className="font-bold text-sm truncate pr-4">{contract.metadata.name}</h3>
-                <p className="text-[10px] text-gray-500 font-mono mt-1">{contract.metadata.contract_id}</p>
+                <h3 className="font-black text-sm leading-tight pr-4 break-words">{contract.metadata.name}</h3>
+                <p className="text-[9px] text-gray-500 font-bold font-mono mt-2 uppercase tracking-wide opacity-60 truncate">{contract.metadata.contract_id}</p>
                 
                 {selectedContractId === contract.metadata.contract_id && (
-                  <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                    <ChevronRight className="w-4 h-4" />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                    <ChevronRight className="w-5 h-5" />
                   </div>
                 )}
               </button>
@@ -180,20 +180,28 @@ export default function App() {
         {selectedContract ? (
           <>
             {/* Toolbar */}
-            <header className="h-16 border-b border-black flex items-center justify-between px-6 bg-white z-10">
-              <div className="flex items-center gap-4">
-                <div className={cn("p-2 border border-black rounded-sm", getTypeColor(selectedContract.contract_type))}>
+            <header className="h-20 border-b-2 border-black flex items-center justify-between px-8 bg-white z-10">
+              <div className="flex items-center gap-6 min-w-0">
+                <div className={cn("p-2.5 border-2 border-black rounded-sm shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]", getTypeColor(selectedContract.contract_type))}>
                   {getTypeIcon(selectedContract.contract_type)}
                 </div>
-                <div>
-                  <h2 className="font-bold text-lg leading-none">{selectedContract.metadata.name}</h2>
-                  <p className="text-[10px] font-mono text-gray-500 mt-1 uppercase tracking-wider">
-                    {selectedContract.metadata.domain} • {selectedContract.metadata.status}
-                  </p>
+                <div className="min-w-0">
+                  <h2 className="font-black text-xl leading-none truncate tracking-tight uppercase">{selectedContract.metadata.name}</h2>
+                  <div className="flex items-center gap-3 mt-2">
+                    <span className="text-[10px] font-black font-mono text-gray-500 uppercase tracking-widest bg-gray-100 px-1.5 py-0.5 border border-gray-200">
+                      {selectedContract.metadata.domain}
+                    </span>
+                    <span className="text-[10px] font-black font-mono text-green-600 uppercase tracking-widest bg-green-50 px-1.5 py-0.5 border border-green-200">
+                      {selectedContract.metadata.status}
+                    </span>
+                    <span className="text-[10px] font-black font-mono text-gray-400 uppercase tracking-widest">
+                      ID: {selectedContract.metadata.contract_id}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex border border-black p-1 bg-gray-100 rounded-sm">
+              <div className="flex border-2 border-black p-1.5 bg-gray-50 rounded-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
                 {[
                   { id: 'graph', icon: LayoutGrid, label: 'Graph' },
                   { id: 'schema', icon: Table, label: 'Schema' },
@@ -204,13 +212,13 @@ export default function App() {
                     key={mode.id}
                     onClick={() => setViewMode(mode.id as any)}
                     className={cn(
-                      "flex items-center gap-2 px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all",
+                      "flex items-center gap-2 px-6 py-2 text-[11px] font-black uppercase tracking-[0.1em] transition-all",
                       viewMode === mode.id 
-                        ? "bg-black text-white shadow-sm" 
-                        : "text-gray-500 hover:text-black"
+                        ? "bg-black text-white shadow-md scale-105 z-10" 
+                        : "text-gray-400 hover:text-black hover:bg-gray-100"
                     )}
                   >
-                    <mode.icon className="w-3.5 h-3.5" />
+                    <mode.icon className="w-4 h-4" />
                     {mode.label}
                   </button>
                 ))}
